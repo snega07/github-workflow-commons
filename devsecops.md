@@ -24,7 +24,7 @@ How to fix -> chaingaurd(distroless image for nginx, go and other)
 
 use alpine images with limited libraries
 distroless
-
+ 
 SBOM generation
 
 Secret Scanner → "Did I leak a secret?"

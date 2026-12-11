@@ -50,12 +50,11 @@ jobs:
       - name: Debug OIDC claims
         shell: bash
         run: |
-          TOKEN_JSON=$(curl -sS \
+          TOKEN_JSON=$(curl --fail-with-body -sS \
             -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
 
-          ID_TOKEN=$(echo "$
-          TOKEN_JSON" | jq -r '.value')
+          ID_TOKEN=$(printf '%s' "$TOKEN_JSON" | jq -er '.value | select(type == "string" and length > 0)')
 
           PAYLOAD=$(ID_TOKEN="$ID_TOKEN" python3 -c '
           import os, base64, json
@@ -66,7 +65,7 @@ jobs:
           print(json.dumps(json.loads(decoded)))
           ')
 
-          echo "$PAYLOAD" | jq '{
+          printf '%s' "$PAYLOAD" | jq '{
             iss,
             aud,
             sub,
