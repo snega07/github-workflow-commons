@@ -1,5 +1,6 @@
 name: build and push to ECR
 
+
 on: 
   workflow_call:
     inputs:
@@ -49,6 +50,19 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ inputs.aws_region }}
           audience: sts.amazonaws.com
+      - name: Create ECR repository if not exists
+        env:
+          IMAGE_NAME: ${{ inputs.image_name }}
+          AWS_REGION: ${{ inputs.aws_region }}
+        run: |
+          REPO_NAME="${IMAGE_NAME##*/}"
+
+          aws ecr describe-repositories \
+            --repository-names "$REPO_NAME" \
+            --region "$AWS_REGION" \
+          || aws ecr create-repository \
+            --repository-name "$REPO_NAME" \
+            --region "$AWS_REGION"
       - name: Login to ECR
         uses: aws-actions/amazon-ecr-login@v2
       - name: Build and push Docker image
