@@ -13,6 +13,9 @@ on:
       dockerfile:
         required: true
         type: string
+      context:
+        required: true
+        type: string
       aws_region:
         required: true
         type: string
@@ -51,7 +54,8 @@ jobs:
             -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
 
-          ID_TOKEN=$(echo "$TOKEN_JSON" | jq -r '.value')
+          ID_TOKEN=$(echo "$
+          TOKEN_JSON" | jq -r '.value')
 
           PAYLOAD=$(ID_TOKEN="$ID_TOKEN" python3 -c '
           import os, base64, json
@@ -97,7 +101,7 @@ jobs:
         id: build
         uses: docker/build-push-action@v5
         with:
-          context: .
+          context: ${{ inputs.context }}
           file: ${{ inputs.dockerfile }}
           push: true
           tags: ${{ inputs.image_name }}:${{ inputs.image_tag }}
