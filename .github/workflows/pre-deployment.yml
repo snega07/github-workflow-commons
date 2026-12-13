@@ -1,0 +1,17 @@
+name: Pre-Deployment Checks for Kubernetes Cluster
+
+on:
+  workflow_call:
+    inputs:
+      chart_name:
+        required: true
+        type: string
+      chart_tag:
+        required: true
+        type: string
+      aws_region:
+        required: true
+        type: string
+    secrets:
+      AWS_ROLE_ARN:
+        required: true
