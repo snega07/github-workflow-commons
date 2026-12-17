@@ -53,12 +53,12 @@ jobs:
       - name: Helm lint
         run: |
           helm lint ./cart/helm --debug
-      - name: Dry Run Helm Upgrade
+      - name: Helm server-side dry run
         run: |
           helm upgrade --install \
-          --namespace ${{ inputs.namespace }} \ 
-          --dry-run=server \
-          --debug \
-          my-release \
-          ${{ inputs.chart_path }} \
-          --set image.version=${{ inputs.image_tag }}
+            my-release \
+            "${{ inputs.chart_path }}" \
+            --namespace "${{ inputs.namespace }}" \
+            --dry-run=server \
+            --debug \
+            --set image.version="${{ inputs.image_tag }}"
