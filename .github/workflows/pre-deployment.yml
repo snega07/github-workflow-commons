@@ -15,6 +15,9 @@ on:
       eks_cluster_name:
         required: true
         type: string
+      namespace:
+        required: true
+        type: string
     secrets:
       AWS_EKS_ROLE_ARN:
         required: true
@@ -52,4 +55,4 @@ jobs:
           helm lint ./cart/helm --debug
       - name: Dry Run Helm Upgrade
         run: |
-          helm upgrade --install --dry-run=server --debug my-release ${{ inputs.chart_path }} --set image.version=${{ inputs.image_tag }}
+          helm upgrade --install --namespace ${{ inputs.namespace }} \ --dry-run=server --debug my-release ${{ inputs.chart_path }} --set image.version=${{ inputs.image_tag }}
