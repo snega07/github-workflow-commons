@@ -3,15 +3,48 @@ name: Pre-Deployment Checks for Kubernetes Cluster
 on:
   workflow_call:
     inputs:
-      chart_name:
+      chart_path:
         required: true
         type: string
-      chart_tag:
+      image_tag:
         required: true
         type: string
       aws_region:
         required: true
         type: string
-    secrets:
-      AWS_ROLE_ARN:
+      eks_cluster_name:
         required: true
+        type: string
+    secrets:
+      AWS_EKS_ROLE_ARN:
+        required: true
+
+jobs:
+  pre-deployment-checks:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Helm
+        uses: azure/setup-helm@v3
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v3
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          role-to-assume: ${{ secrets.AWS_EKS_ROLE_ARN }}
+          aws-region: ${{ inputs.aws_region }}
+      - name: Get EKS cluster credentials
+        run: |
+          aws eks update-kubeconfig --name ${{ inputs.eks_cluster_name }} --region ${{ inputs.aws_region }}
+      - name: Lint chart
+        uses: helm/chart-testing-action@v3
+        with:
+          command: lint
+          chart_path: ${{ inputs.chart_path }}
+      - name: Dry Run Helm Upgrade
+        run: |
+          helm upgrade --install --dry-run=server --debug my-release ${{ inputs.chart_path }} --set image.version=${{ inputs.image_tag }}
