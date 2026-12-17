@@ -41,7 +41,7 @@ jobs:
         run: |
           aws eks update-kubeconfig --name ${{ inputs.eks_cluster_name }} --region ${{ inputs.aws_region }}
       - name: Lint chart
-        uses: helm/chart-testing-action@v3
+        uses: helm/chart-testing-action@v2.9.0
         with:
           command: lint
           chart_path: ${{ inputs.chart_path }}
