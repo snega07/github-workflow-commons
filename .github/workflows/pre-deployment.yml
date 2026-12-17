@@ -45,11 +45,11 @@ jobs:
       - name: Get EKS cluster credentials
         run: |
           aws eks update-kubeconfig --name ${{ inputs.eks_cluster_name }} --region ${{ inputs.aws_region }}
-      - name: Lint chart
+      - name: Set up chart-testing
         uses: helm/chart-testing-action@v2.9.0
-        with:
-          command: lint
-          chart_path: ${{ inputs.chart_path }}
+      - name: Lint chart
+        run: |
+          ct lint --charts "${{ inputs.chart_path }}"
       - name: Dry Run Helm Upgrade
         run: |
           helm upgrade --install --dry-run=server --debug my-release ${{ inputs.chart_path }} --set image.version=${{ inputs.image_tag }}
