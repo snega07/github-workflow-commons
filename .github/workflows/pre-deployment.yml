@@ -29,9 +29,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Set up Helm
-        uses: azure/setup-helm@v3
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
       - name: Set up kubectl
         uses: azure/setup-kubectl@v3
+      - name: Check Helm version
+        run: helm version --short
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
         with:
