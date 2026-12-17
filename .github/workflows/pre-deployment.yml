@@ -47,9 +47,12 @@ jobs:
           aws eks update-kubeconfig --name ${{ inputs.eks_cluster_name }} --region ${{ inputs.aws_region }}
       - name: Set up chart-testing
         uses: helm/chart-testing-action@v2.9.0
+      - name: Helm chart
+        run: |
+          helm lint ./cart/helm --debug
       - name: Lint chart
         run: |
-          ct lint --charts "${{ inputs.chart_path }}"
+          ct lint --charts "${{ inputs.chart_path }}" --debug
       - name: Dry Run Helm Upgrade
         run: |
           helm upgrade --install --dry-run=server --debug my-release ${{ inputs.chart_path }} --set image.version=${{ inputs.image_tag }}
