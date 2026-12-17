@@ -37,6 +37,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_EKS_ROLE_ARN }}
           aws-region: ${{ inputs.aws_region }}
+          audience: sts.amazonaws.com
       - name: Get EKS cluster credentials
         run: |
           aws eks update-kubeconfig --name ${{ inputs.eks_cluster_name }} --region ${{ inputs.aws_region }}
