@@ -62,3 +62,11 @@ jobs:
             --dry-run=server \
             --debug \
             --set image.version="${{ inputs.image_tag }}"
+      - name: Helm install
+        run: |
+          helm upgrade --install \
+            my-release \
+            "${{ inputs.chart_path }}" \
+            --namespace "${{ inputs.namespace }}" \
+            --debug \
+            --set image.version="${{ inputs.image_tag }}"
